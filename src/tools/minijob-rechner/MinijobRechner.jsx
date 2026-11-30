@@ -376,11 +376,22 @@ export default function MinijobRechner() {
         ? `${activePost.keywords.join(', ')}, minijob 2026, 603 euro grenze` 
         : 'minijob 2026, 603 euro rechner';
 
+      const postSlug = activePost.slug || activePost.id;
+      const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
+      const cleanPath = currentPath.endsWith('/') && currentPath.length > 1 ? currentPath.slice(0, -1) : currentPath;
+      
+      let canonicalUrl = `https://msynthos.online/de/minijob-rechner/${postSlug}`;
+      if (cleanPath.startsWith('/ratgeber/')) {
+        canonicalUrl = `https://msynthos.online/ratgeber/${postSlug}`;
+      } else if (cleanPath.startsWith('/de/minijob-rechner/')) {
+        canonicalUrl = `https://msynthos.online/de/minijob-rechner/${postSlug}`;
+      }
+
       return {
         title: `${activePost.title} | Minijob-Rechner 2026`,
         description: activePost.excerpt || 'Fundierter Leitfaden zur aktuellen Minijob-Gesetzeslage 2026.',
         keywords: keywordsStr,
-        canonical: `https://msynthos.online/ratgeber/${activePost.slug || activePost.id}`,
+        canonical: canonicalUrl,
         ogTitle: activePost.title,
         ogDescription: activePost.excerpt,
         ogType: 'article'
@@ -604,14 +615,20 @@ export default function MinijobRechner() {
     setMetaTag('name', 'twitter:image', 'https://msynthos.online/minijob-logo.webp');
     setMetaTag('name', 'twitter:url', seoData.canonical);
 
-    // Canonical link: strictly point to self
-    let canonical = document.querySelector('link[rel="canonical"]');
+    // Canonical link: strictly point to self without duplicate links
+    const canonicals = document.querySelectorAll('link[rel="canonical"]');
+    let canonical = canonicals[0];
     if (!canonical) {
       canonical = document.createElement('link');
       canonical.setAttribute('rel', 'canonical');
       document.head.appendChild(canonical);
     }
     canonical.setAttribute('href', seoData.canonical);
+    if (canonicals.length > 1) {
+      for (let i = 1; i < canonicals.length; i++) {
+        canonicals[i].remove();
+      }
+    }
 
     // Dynamic JSON-LD structured script for WebApplication
     let webAppScript = document.getElementById('minijob-schema-webapplication');
@@ -634,21 +651,13 @@ export default function MinijobRechner() {
     script.textContent = JSON.stringify(schemaData);
 
     return () => {
-      // ONLY restore company standard meta tags if navigating away from minijob route
+      // Clean up minijob specific schemas when navigating away
       const currentPath = window.location.pathname;
       if (!currentPath.startsWith('/de/minijob-rechner') && !currentPath.startsWith('/ratgeber')) {
         const s1 = document.getElementById('minijob-schema-webapplication');
         if (s1) s1.remove();
         const s2 = document.getElementById('minijob-schema-jsonld');
         if (s2) s2.remove();
-        document.documentElement.lang = 'en';
-        document.title = 'Msynthos | Full-Service Digital Agency & Tech Solutions';
-        const ogImg = document.querySelector('meta[property="og:image"]');
-        if (ogImg) ogImg.setAttribute('content', 'https://msynthos.online/logo.jpeg');
-        const twImg = document.querySelector('meta[name="twitter:image"]');
-        if (twImg) twImg.setAttribute('content', 'https://msynthos.online/logo.jpeg');
-        const canon = document.querySelector('link[rel="canonical"]');
-        if (canon) canon.setAttribute('href', 'https://msynthos.online/');
       }
     };
   }, [seoData, schemaData, webAppSchema, activePost]);
