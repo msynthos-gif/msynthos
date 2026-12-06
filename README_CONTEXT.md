@@ -87,7 +87,7 @@ msynthos11/
 * **Build Command:** `npm run build`
 * **Development Command:** `npm run dev`
 * **Output Directory:** `dist/`
-* **Deployment Target:** Static web hosts (Netlify, Vercel, or GitHub Pages).
+* **Deployment Target:** Cloudflare Pages (production hosting: `npm run build` -> `dist`, with Cloudflare Pages Functions at `functions/api/`).
 
 ---
 
