@@ -6,6 +6,7 @@ on:
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -14,7 +15,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: 24
           cache: 'npm'
 
       - name: Setup Java 21
@@ -26,11 +27,17 @@ jobs:
       - name: Accept Android SDK Licenses
         run: yes | "$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)" --licenses > /dev/null || true
 
-      - name: Install dependencies, build web assets, and sync Capacitor
-        run: |
-          npm ci
-          npm run build
-          npx cap sync android
+      - name: Install dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: npm ci --no-audit --no-fund --loglevel=info
+
+      - name: Build web assets for APK
+        run: npx vite build
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
 
       - name: Build Debug APK
         working-directory: android
