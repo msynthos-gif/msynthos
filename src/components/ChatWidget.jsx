@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageSquare, X, Send, Bot, Sparkles } from 'lucide-react'
+import { Capacitor } from '@capacitor/core'
 import { WhatsappIcon } from './SocialIcons'
 import logoImg from '../assets/logo.jpeg'
 
@@ -13,8 +14,12 @@ const QUICK_PROMPTS = [
 ]
 
 const getBotReply = async (message, history = []) => {
+  const endpoint = Capacitor.isNativePlatform()
+    ? 'https://msynthos.online/api/chat'
+    : '/api/chat'
+
   try {
-    const response = await fetch('/api/chat', {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

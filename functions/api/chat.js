@@ -59,14 +59,35 @@ const callGeminiModel = async (modelName, requestBody, apiKey) => {
   }
 }
 
-export const onRequest = async (context) => {
-  const { request } = context
-  const headers = {
+const ALLOWED_ORIGINS = new Set([
+  'https://localhost',
+  'capacitor://localhost',
+  'http://localhost',
+  'https://msynthos.online',
+])
+
+const getCorsHeaders = (request) => {
+  const origin = request?.headers?.get('Origin')
+  const allowOrigin = origin && ALLOWED_ORIGINS.has(origin) ? origin : '*'
+  return {
     'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    ...(allowOrigin !== '*' ? { Vary: 'Origin' } : {}),
   }
+}
+
+export const onRequestOptions = async (context) => {
+  return new Response('', {
+    status: 200,
+    headers: getCorsHeaders(context.request),
+  })
+}
+
+export const onRequest = async (context) => {
+  const { request } = context
+  const headers = getCorsHeaders(request)
 
   // Handle CORS preflight request
   if (request.method === 'OPTIONS') {

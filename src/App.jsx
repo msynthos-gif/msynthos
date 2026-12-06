@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react'
-import { Routes, Route, Outlet, useLocation } from 'react-router-dom'
+import { Routes, Route, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Capacitor } from '@capacitor/core'
+import { App as CapApp } from '@capacitor/app'
 import useSmoothScroll from './hooks/useSmoothScroll'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -136,6 +138,38 @@ function MainSiteLayout() {
 function App() {
   // Initialize Lenis smooth scroll and GSAP integration
   useSmoothScroll()
+  const navigate = useNavigate()
+
+  // Handle Android hardware back button cleanly via Capacitor App plugin
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+
+    let removed = false
+    let listenerHandle = null
+
+    CapApp.addListener('backButton', ({ canGoBack }) => {
+      if (canGoBack) {
+        window.history.back()
+      } else if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') {
+        navigate('/')
+      } else {
+        CapApp.exitApp()
+      }
+    }).then((handle) => {
+      if (removed) {
+        handle.remove()
+      } else {
+        listenerHandle = handle
+      }
+    })
+
+    return () => {
+      removed = true
+      if (listenerHandle) {
+        listenerHandle.remove()
+      }
+    }
+  }, [navigate])
 
   return (
     <>

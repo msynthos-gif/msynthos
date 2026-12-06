@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Msynthos</string>
+    <string name="title_activity_main">Msynthos</string>
+    <string name="package_name">online.msynthos.app</string>
+    <string name="custom_url_scheme">online.msynthos.app</string>
+</resources>

@@ -1,0 +1,8 @@
+{
+  "appId": "online.msynthos.app",
+  "appName": "Msynthos",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
