@@ -346,8 +346,8 @@ function run() {
 
   console.log(`[Prerender] Successfully generated static HTML files for ${count} routes!`);
 
-  // Ensure public/_redirects and dist/_redirects have explicit XML passthrough & SPA fallback
-  const redirectsContent = `/sitemap.xml    /sitemap.xml    200\n/robots.txt     /robots.txt     200\n/*              /index.html     200\n`;
+  // Ensure public/_redirects and dist/_redirects have clean, loop-free SPA fallback
+  const redirectsContent = `/*    /index.html   200\n`;
   fs.writeFileSync(path.resolve(ROOT_DIR, 'public', '_redirects'), redirectsContent, 'utf-8');
   if (fs.existsSync(path.resolve(ROOT_DIR, 'dist'))) {
     fs.writeFileSync(path.resolve(ROOT_DIR, 'dist', '_redirects'), redirectsContent, 'utf-8');
